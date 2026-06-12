@@ -1,0 +1,15 @@
+# 1 - Always activate venv
+> Terminal should show path 'C://.../IMAGE_CAPTION_GENERATORS>' folder path
+> ./venv/Scripts/activate
+
+# OT
+Now you should see (venv) in front of path in Terminal
+
+# 2 - Run UI
+> python app.py
+
+# OT
+You will get information about server is running
+Go to browser and paste link
+http://127.0.0.1:5000
+You will see the UI

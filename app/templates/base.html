@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Image Caption Generator</Caption>{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}" />
+
+  <style>
+    /* ─── CSS CUSTOM PROPERTIES ─────────────────────────────────────────── */
+    :root {
+      --brand-primary   : #4F46E5;  /* indigo */
+      --brand-secondary : #7C3AED;  /* violet */
+      --brand-accent    : #06B6D4;  /* cyan   */
+      --brand-success   : #10B981;
+      --brand-warning   : #F59E0B;
+      --brand-danger    : #EF4444;
+      --surface         : #FFFFFF;
+      --surface-2       : #F8FAFC;
+      --surface-3       : #F1F5F9;
+      --border          : #E2E8F0;
+      --text-primary    : #0F172A;
+      --text-secondary  : #475569;
+      --text-muted      : #94A3B8;
+      --nav-height      : 64px;
+      --sidebar-w       : 260px;
+      --radius-sm       : 8px;
+      --radius-md       : 12px;
+      --radius-lg       : 20px;
+      --shadow-sm       : 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md       : 0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg       : 0 8px 32px rgba(0,0,0,.12);
+      --gradient-brand  : linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    }
+
+    /* ─── GLOBAL ─────────────────────────────────────────────────────────── */
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--surface-2);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ─── NAVBAR ─────────────────────────────────────────────────────────── */
+    .navbar-brand-custom {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -.5px;
+    }
+    .main-navbar {
+      background: var(--surface) !important;
+      border-bottom: 1px solid var(--border);
+      height: var(--nav-height);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-link-custom {
+      color: var(--text-secondary) !important;
+      font-weight: 500;
+      padding: .45rem .85rem !important;
+      border-radius: var(--radius-sm);
+      transition: all .2s;
+    }
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      background: #EEF2FF;
+      color: var(--brand-primary) !important;
+    }
+    .nav-link-custom i { margin-right: .35rem; }
+
+    /* ─── PAGE WRAPPER ───────────────────────────────────────────────────── */
+    .page-wrapper {
+      padding-top: calc(var(--nav-height) + 1.5rem);
+      padding-bottom: 3rem;
+    }
+
+    /* ─── CARDS ──────────────────────────────────────────────────────────── */
+    .card-custom {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-custom .card-header {
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+    .card-custom .card-body { padding: 1.5rem; }
+
+    /* ─── HERO GRADIENT CARD ─────────────────────────────────────────────── */
+    .hero-card {
+      background: var(--gradient-brand);
+      border-radius: var(--radius-lg);
+      color: #fff;
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .hero-card h1 { font-weight: 800; font-size: 2rem; }
+    .hero-card p  { opacity: .85; margin: 0; }
+
+    /* ─── BADGE PILLS ────────────────────────────────────────────────────── */
+    .badge-pill {
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .3rem .65rem;
+      border-radius: 99px;
+    }
+
+    /* ─── UPLOAD ZONE ────────────────────────────────────────────────────── */
+    .upload-zone {
+      border: 2.5px dashed var(--brand-primary);
+      border-radius: var(--radius-lg);
+      padding: 3rem 2rem;
+      text-align: center;
+      background: #EEF2FF;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+    }
+    .upload-zone:hover { background: #E0E7FF; }
+    .upload-zone input[type=file] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+    }
+    .upload-zone .upload-icon {
+      font-size: 3rem;
+      color: var(--brand-primary);
+      margin-bottom: .75rem;
+    }
+    #preview-container { display: none; margin-top: 1rem; }
+    #preview-img {
+      max-height: 280px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      object-fit: contain;
+    }
+
+    /* ─── CAPTION RESULT BOX ─────────────────────────────────────────────── */
+    .caption-box {
+      background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+      border: 1px solid #C7D2FE;
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+    }
+    .caption-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--brand-primary);
+      line-height: 1.6;
+    }
+    .caption-alt {
+      font-size: .9rem;
+      color: var(--text-secondary);
+      background: var(--surface-3);
+      border-radius: var(--radius-sm);
+      padding: .6rem 1rem;
+      margin-top: .5rem;
+    }
+
+    /* ─── STATS CHIPS ────────────────────────────────────────────────────── */
+    .stat-chip {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .75rem 1rem;
+      text-align: center;
+    }
+    .stat-chip .stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+      line-height: 1;
+    }
+    .stat-chip .stat-lbl {
+      font-size: .72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    /* ─── HISTORY TABLE ──────────────────────────────────────────────────── */
+    .history-img {
+      width: 72px; height: 56px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+    }
+    .history-caption { font-size: .88rem; color: var(--text-secondary); }
+
+    /* ─── METRIC PROGRESS BAR ────────────────────────────────────────────── */
+    .metric-bar .progress {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-3);
+    }
+    .metric-bar .progress-bar {
+      background: var(--gradient-brand);
+      border-radius: 99px;
+    }
+    .metric-label { font-size: .82rem; font-weight: 600; color: var(--text-secondary); }
+    .metric-value { font-size: .82rem; font-weight: 700; color: var(--brand-primary); }
+
+    /* ─── BTN BRAND ──────────────────────────────────────────────────────── */
+    .btn-brand {
+      background: var(--gradient-brand);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      padding: .65rem 1.5rem;
+      border-radius: var(--radius-sm);
+      transition: all .2s;
+      box-shadow: 0 2px 8px rgba(79,70,229,.35);
+    }
+    .btn-brand:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(79,70,229,.45);
+      color: #fff;
+    }
+    .btn-outline-brand {
+      border: 2px solid var(--brand-primary);
+      color: var(--brand-primary);
+      font-weight: 700;
+      padding: .55rem 1.3rem;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      transition: all .2s;
+    }
+    .btn-outline-brand:hover {
+      background: var(--brand-primary);
+      color: #fff;
+    }
+
+    /* ─── ALERT ──────────────────────────────────────────────────────────── */
+    .alert { border-radius: var(--radius-md); border: none; font-size: .9rem; }
+
+    /* ─── SECTION HEADING ────────────────────────────────────────────────── */
+    .section-heading {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+    .section-heading span {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ─── LOADING SPINNER ────────────────────────────────────────────────── */
+    .spinner-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .spinner-overlay.show { display: flex; }
+    .spinner-overlay p { color: #fff; margin-top: .75rem; font-weight: 600; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── SCROLLBAR ──────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface-3); }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────────────── */
+    @media (max-width: 576px) {
+      .hero-card h1 { font-size: 1.4rem; }
+      .hero-card    { padding: 1.5rem 1.25rem; }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fixed-top main-navbar">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-custom" href="{{ url_for('index') }}">
+      <i class="bi bi-camera2" style="-webkit-text-fill-color: #4F46E5"></i>
+      PictoTell
+    </a>
+
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item">
+          <a class="nav-link nav-link-custom {% if request.endpoint == 'index' %}active{% endif %}"
+             href="{{ url_for('index') }}">
+            <i class="bi bi-house-door"></i> Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-link-custom {% if request.endpoint == 'history' %}active{% endif %}"
+             href="{{ url_for('history') }}">
+            <i class="bi bi-clock-history"></i> History
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-link-custom {% if request.endpoint == 'performance' %}active{% endif %}"
+             href="{{ url_for('performance') }}">
+            <i class="bi bi-graph-up-arrow"></i> Performance
+          </a>
+        </li>
+        <li class="nav-item ms-1">
+          <a class="btn btn-brand btn-sm"
+             href="{{ url_for('index') }}">
+            <i class="bi bi-plus-circle me-1"></i> New Caption
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<div class="container page-wrapper pt-4" style="padding-top:calc(64px + 1rem) !important">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+          <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<!-- LOADING SPINNER -->
+<div class="spinner-overlay" id="loadingOverlay">
+  <div class="spinner-border text-light" style="width:3rem;height:3rem;"></div>
+  <p>Generating caption… please wait</p>
+</div>
+
+<!-- FOOTER -->
+<footer class="mt-5">
+  <div class="container text-center">
+    <span>CaptionAI &mdash; MSc Data Science Final Year Project &mdash;
+    CNN-LSTM with Bahdanau Attention &mdash;
+    ResNet50 + Flickr8k</span>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+env/
+
+# Model artefacts (large files — do not commit)
+models/saved/*.keras
+models/saved/*.h5
+models/saved/*.pkl
+models/saved/training_history.json
+models/saved/eval_scores.json
+models/saved/training_log.csv
+models/saved/plots/*.png
+
+# Dataset (do not commit — ~1 GB)
+dataset/Images/
+dataset/captions.txt
+dataset/train_images.txt
+dataset/val_images.txt
+dataset/test_images.txt
+dataset/dataset_info.json
+
+# Database (user data — do not commit)
+database/captions.db
+
+# Uploads (user images — do not commit)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

@@ -1,0 +1,7 @@
+{
+  "vocab_size": 2563,
+  "max_length": 34,
+  "embedding_dim": 256,
+  "lstm_units": 512,
+  "attention_units": 512
+}

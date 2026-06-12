@@ -1,0 +1,59 @@
+/*
+ * custom.css
+ * Additional overrides loaded on top of Bootstrap 5.
+ * Most styling lives in base.html <style> for single-file portability;
+ * put project-specific additions here.
+ */
+
+/* Smooth page transitions */
+.page-wrapper {
+  animation: fadeInUp 0.3s ease both;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Code tags */
+code {
+  background: #EEF2FF;
+  color: #4F46E5;
+  padding: .15rem .45rem;
+  border-radius: 4px;
+  font-size: .85em;
+}
+
+/* Table row hover */
+.table-hover tbody tr:hover {
+  background-color: #F8FAFC !important;
+}
+
+/* Attention formula sub/sup */
+sub, sup {
+  font-size: .7em;
+  line-height: 0;
+}
+
+/* Scrollable table on small screens */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Focus ring brand colour */
+.form-select:focus,
+.form-control:focus {
+  border-color: #4F46E5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, .15);
+}
+
+/* Disabled upload zone */
+.upload-zone:has(input:disabled) {
+  opacity: .55;
+  cursor: not-allowed;
+  border-color: #94A3B8;
+  background: #F8FAFC;
+}
+.upload-zone:has(input:disabled) .upload-icon {
+  color: #94A3B8;
+}

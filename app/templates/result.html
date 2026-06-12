@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Caption Result — CaptionAI{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- BREADCRUMB -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb" style="font-size:.85rem;">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('history') }}">History</a></li>
+      <li class="breadcrumb-item active">Result #{{ record.id }}</li>
+    </ol>
+  </nav>
+
+  <!-- HERO RESULT HEADER -->
+  <div class="hero-card mb-4">
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 style="font-size:1.6rem;"><i class="bi bi-check-circle me-2"></i>Caption Generated!</h1>
+        <p class="mb-0">
+          <span class="badge badge-pill me-2"
+                style="background:rgba(255,255,255,.2);color:#fff;font-size:.8rem;">
+            <i class="bi bi-clock me-1"></i>{{ record.timestamp }}
+          </span>
+          <span class="badge badge-pill"
+                style="background:rgba(255,255,255,.2);color:#fff;font-size:.8rem;">
+            <i class="bi bi-diagram-3 me-1"></i>{{ record.search_type | title }} Search
+          </span>
+          <span class="badge badge-pill ms-1"
+                style="background:rgba(255,255,255,.2);color:#fff;font-size:.8rem;">
+            <i class="bi bi-text-wrap me-1"></i>{{ record.length_mode | title }} Length
+          </span>
+        </p>
+      </div>
+      <div class="col-auto d-none d-md-block" style="font-size:3.5rem;opacity:.25;">
+        <i class="bi bi-image-alt"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- IMAGE PANEL -->
+    <div class="col-lg-5">
+      <div class="card-custom">
+        <div class="card-header">
+          <i class="bi bi-image me-2 text-primary"></i>Uploaded Image
+          <span class="badge badge-pill ms-2"
+                style="background:#EEF2FF;color:var(--brand-primary);font-size:.72rem;">
+            {{ record.image_name }}
+          </span>
+        </div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='uploads/' + record.image_path) }}"
+               alt="{{ record.image_name }}"
+               class="img-fluid rounded"
+               style="max-height:380px;object-fit:contain;border-radius:var(--radius-md);
+                      box-shadow:var(--shadow-md);" />
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex gap-2 mt-3">
+        <a href="{{ url_for('index') }}" class="btn btn-brand flex-fill">
+          <i class="bi bi-plus-circle me-2"></i>New Image
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-outline-brand flex-fill">
+          <i class="bi bi-clock-history me-2"></i>History
+        </a>
+      </div>
+    </div>
+
+    <!-- CAPTIONS PANEL -->
+    <div class="col-lg-7">
+
+      <!-- Best Caption -->
+      <div class="card-custom mb-4">
+        <div class="card-header">
+          <i class="bi bi-trophy me-2 text-warning"></i>Best Caption
+          <span class="badge badge-pill float-end"
+                style="background:#FEF9C3;color:#92400E;font-size:.72rem;">
+            #1 Ranked
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="caption-box">
+            <div class="caption-text">
+              <i class="bi bi-quote" style="opacity:.4;font-size:1.4rem;"></i>
+              {{ record.caption }}
+              <i class="bi bi-quote" style="opacity:.4;font-size:1.4rem;transform:scale(-1);display:inline-block;"></i>
+            </div>
+          </div>
+          <!-- Copy button -->
+          <button class="btn btn-sm btn-outline-secondary mt-2" onclick="copyCaption()">
+            <i class="bi bi-clipboard me-1"></i>Copy
+          </button>
+          <input type="hidden" id="captionText" value="{{ record.caption }}" />
+        </div>
+      </div>
+
+      <!-- All Captions (Beam results) -->
+      {% if record.all_captions and record.all_captions|length > 1 %}
+      <div class="card-custom mb-4">
+        <div class="card-header">
+          <i class="bi bi-list-ul me-2 text-primary"></i>
+          Top {{ record.all_captions|length }} Beam Search Captions
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush rounded-3">
+            {% for cap in record.all_captions %}
+            <li class="list-group-item py-3 px-4">
+              <div class="d-flex align-items-start gap-3">
+                <span class="badge badge-pill"
+                      style="{% if loop.index == 1 %}background:#FEF9C3;color:#92400E;{% else %}background:#F1F5F9;color:#64748B;{% endif %}
+                             min-width:28px;text-align:center;flex-shrink:0;margin-top:2px;">
+                  {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% else %}🥉{% endif %}
+                </span>
+                <span style="font-size:.9rem;color:var(--text-secondary);line-height:1.5;">{{ cap }}</span>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Attention Explanation Card -->
+      <div class="card-custom mb-4">
+        <div class="card-header">
+          <i class="bi bi-eye me-2 text-primary"></i>How Attention Works Here
+        </div>
+        <div class="card-body">
+          <p style="font-size:.88rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">
+            The <strong>Bahdanau Attention</strong> mechanism lets the LSTM decoder
+            <em>focus on different spatial regions</em> of the image when generating
+            each word.  For example, when generating the word
+            <code style="background:#EEF2FF;color:var(--brand-primary);padding:.1rem .4rem;border-radius:4px;">dog</code>,
+            the attention weights are concentrated on the region containing the dog,
+            while <code style="background:#F5F3FF;color:#7C3AED;padding:.1rem .4rem;border-radius:4px;">running</code>
+            activates the motion-related area of the image.
+          </p>
+          <!-- Attention formula -->
+          <div class="p-3 rounded-3"
+               style="background:var(--surface-3);font-size:.82rem;font-family:monospace;">
+            <div style="color:var(--brand-primary);font-weight:700;">Attention Score:</div>
+            <div class="mt-1">e<sub>t,i</sub> = v<sup>T</sup> · tanh(W<sub>h</sub>·h<sub>i</sub> + W<sub>s</sub>·s<sub>t</sub> + b)</div>
+            <div class="mt-1">α<sub>t,i</sub> = softmax(e<sub>t,i</sub>)</div>
+            <div class="mt-1">context<sub>t</sub> = Σ α<sub>t,i</sub> · h<sub>i</sub></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Record metadata -->
+      <div class="card-custom">
+        <div class="card-header">
+          <i class="bi bi-info-circle me-2 text-primary"></i>Record Details
+        </div>
+        <div class="card-body">
+          <table class="table table-sm mb-0" style="font-size:.85rem;">
+            <tbody>
+              <tr><td class="text-muted fw-semibold" style="width:40%">Record ID</td><td>#{{ record.id }}</td></tr>
+              <tr><td class="text-muted fw-semibold">Image File</td><td>{{ record.image_name }}</td></tr>
+              <tr><td class="text-muted fw-semibold">Timestamp</td><td>{{ record.timestamp }}</td></tr>
+              <tr><td class="text-muted fw-semibold">Search Type</td>
+                  <td><span class="badge badge-pill" style="background:#EEF2FF;color:var(--brand-primary)">{{ record.search_type }}</span></td></tr>
+              <tr><td class="text-muted fw-semibold">Length Mode</td>
+                  <td><span class="badge badge-pill" style="background:#F0FDF4;color:#16A34A">{{ record.length_mode }}</span></td></tr>
+            </tbody>
+          </table>
+          <a href="{{ url_for('delete', record_id=record.id) }}"
+             class="btn btn-sm btn-outline-danger mt-3"
+             onclick="return confirm('Delete this record?')">
+            <i class="bi bi-trash me-1"></i>Delete Record
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /col -->
+  </div><!-- /row -->
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyCaption() {
+    const text = document.getElementById('captionText').value;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target.closest('button');
+      btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied!';
+      btn.classList.replace('btn-outline-secondary', 'btn-success');
+      setTimeout(() => {
+        btn.innerHTML = '<i class="bi bi-clipboard me-1"></i>Copy';
+        btn.classList.replace('btn-success', 'btn-outline-secondary');
+      }, 2000);
+    });
+  }
+</script>
+{% endblock %}

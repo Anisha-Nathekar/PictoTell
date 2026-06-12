@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Caption History — CaptionAI{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="fw-bold mb-1" style="font-size:1.5rem;">
+        <i class="bi bi-clock-history me-2" style="color:var(--brand-primary)"></i>
+        Caption History
+      </h2>
+      <p class="text-muted small mb-0">
+        All previously generated captions — {{ records|length }} record(s) total
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <input type="text" id="searchInput" class="form-control form-control-sm"
+             placeholder="Search captions…" style="width:200px;" />
+      <a href="{{ url_for('index') }}" class="btn btn-brand btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>New
+      </a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-chip">
+        <div class="stat-val">{{ stats.total }}</div>
+        <div class="stat-lbl">Total Captions</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-chip">
+        <div class="stat-val">{{ stats.beam_count }}</div>
+        <div class="stat-lbl">Beam Search</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-chip">
+        <div class="stat-val">{{ stats.greedy_count }}</div>
+        <div class="stat-lbl">Greedy Search</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-chip">
+        <div class="stat-val" style="font-size:1.1rem;">SQLite</div>
+        <div class="stat-lbl">Persistent Storage</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY TABLE -->
+  {% if records %}
+  <div class="card-custom">
+    <div class="card-header">
+      <i class="bi bi-table me-2 text-primary"></i>All Records
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="historyTable">
+          <thead style="background:var(--surface-3);font-size:.8rem;text-transform:uppercase;
+                        letter-spacing:.06em;color:var(--text-muted);">
+            <tr>
+              <th class="ps-4" style="width:50px;">#</th>
+              <th style="width:90px;">Image</th>
+              <th>Caption</th>
+              <th style="width:110px;">Method</th>
+              <th style="width:140px;">Timestamp</th>
+              <th style="width:80px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            {% for rec in records %}
+            <tr class="history-row">
+              <td class="ps-4 text-muted align-middle">{{ rec.id }}</td>
+              <td class="align-middle">
+                <img src="{{ url_for('static', filename='uploads/' + rec.image_path) }}"
+                     alt="{{ rec.image_name }}"
+                     class="history-img"
+                     onerror="this.src='https://via.placeholder.com/72x56?text=N/A'"
+                />
+              </td>
+              <td class="align-middle">
+                <div class="history-caption caption-text fw-semibold"
+                     style="font-size:.88rem;color:var(--text-primary);">
+                  {{ rec.caption }}
+                </div>
+                {% if rec.all_captions and rec.all_captions|length > 1 %}
+                <span class="badge badge-pill mt-1"
+                      style="background:#EEF2FF;color:var(--brand-primary);font-size:.68rem;">
+                  +{{ rec.all_captions|length - 1 }} alternatives
+                </span>
+                {% endif %}
+                <div class="text-muted mt-1" style="font-size:.72rem;">
+                  <i class="bi bi-file-image me-1"></i>{{ rec.image_name }}
+                </div>
+              </td>
+              <td class="align-middle">
+                <span class="badge badge-pill"
+                      style="background:{% if rec.search_type == 'beam' %}#EEF2FF;color:var(--brand-primary){% else %}#F0FDF4;color:#16A34A{% endif %}">
+                  {{ rec.search_type | title }}
+                </span>
+                <br>
+                <span class="badge badge-pill mt-1"
+                      style="background:#F1F5F9;color:#64748B;font-size:.65rem;">
+                  {{ rec.length_mode }}
+                </span>
+              </td>
+              <td class="align-middle text-muted" style="font-size:.78rem;">
+                {{ rec.timestamp }}
+              </td>
+              <td class="align-middle">
+                <div class="d-flex gap-1">
+                  <a href="{{ url_for('result', record_id=rec.id) }}"
+                     class="btn btn-sm btn-outline-primary"
+                     title="View">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a href="{{ url_for('delete', record_id=rec.id) }}"
+                     class="btn btn-sm btn-outline-danger"
+                     title="Delete"
+                     onclick="return confirm('Delete record #{{ rec.id }}?')">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- EMPTY STATE -->
+  <div class="text-center py-5">
+    <div style="font-size:4rem;color:var(--text-muted);opacity:.5;">
+      <i class="bi bi-inbox"></i>
+    </div>
+    <h4 class="text-muted mt-3">No captions yet</h4>
+    <p class="text-muted">Upload your first image to get started!</p>
+    <a href="{{ url_for('index') }}" class="btn btn-brand mt-2">
+      <i class="bi bi-camera me-2"></i>Generate First Caption
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live search filter
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', function () {
+    const q     = this.value.toLowerCase();
+    const rows  = document.querySelectorAll('.history-row');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(q) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}
